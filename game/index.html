@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterns of the Ninth Tide — a card duel up the lighthouse stairs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sea" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="orb o4"></div><div class="orb o5"></div><div class="orb o6"></div>
+  <div class="beam"></div>
+</div>
+
+<header id="hud">
+  <div class="hud-brand">✦ LANTERNS OF THE NINTH TIDE</div>
+  <div class="hud-stat" id="hud-duel">Duel 1 / 5</div>
+  <div class="hud-stat" id="hud-round">Round 1</div>
+  <div class="hud-stat" id="hud-score">Score 0</div>
+  <div class="hud-stat embers" id="hud-embers">◆ 0 embers</div>
+  <div class="hud-stat" id="hud-tide">Tide +0</div>
+  <div class="hud-buttons">
+    <button id="btn-help" type="button">? Help (H)</button>
+    <button id="btn-sound" type="button">♪ Sound (M)</button>
+    <button id="btn-pause" type="button">❚❚ Pause (P)</button>
+  </div>
+</header>
+
+<main id="stage">
+  <!-- TITLE SCREEN -->
+  <section id="screen-title" class="screen">
+    <div class="title-card">
+      <div class="title-lamp">✦</div>
+      <h1>Lanterns of<br>the Ninth Tide</h1>
+      <p class="tagline">Eight tides took eight lighthouse keepers. You are the ninth hand
+      on the lamp — climb five duels of cards, read every face-up enemy hand,
+      and light the lamp room before the sea reads you.</p>
+      <div id="campaign-map"></div>
+      <div class="howto">
+        <div><b>Play cards</b> — click a card, or press <kbd>1</kbd>–<kbd>7</kbd> then <kbd>Enter</kbd>. Lanterns are your energy each turn.</div>
+        <div><b>Read intent</b> — the opponent's hand is face-up; the glowing card is what they play next. Guard that round.</div>
+        <div><b>End turn</b> — <kbd>E</kbd>. Guard fades, Venom ticks, and every 4th round the tide rises: foe strikes +1.</div>
+        <div><b>Win well</b> — each duel's goal checklist pays embers; spend them on one of two trades between duels.</div>
+      </div>
+      <button id="btn-start" class="big-btn" type="button">Light the first lantern ▸</button>
+      <p class="fineprint">Keyboard + mouse · works offline · every card, sound and name drawn in code</p>
+    </div>
+  </section>
+
+  <!-- DUEL TABLE -->
+  <section id="screen-table" class="screen hidden">
+    <div id="table-grid">
+      <aside id="side-panel">
+        <div class="panel" id="goals-panel">
+          <h3 id="goals-title">Duel goals</h3>
+          <ul id="goals-list"></ul>
+        </div>
+        <div class="panel" id="keeper-panel">
+          <h3>Keeper's radio</h3>
+          <p id="keeper-line">Keeper: Lanterns lit.</p>
+        </div>
+        <div class="panel" id="log-panel">
+          <h3>Duel log</h3>
+          <ul id="log-list"></ul>
+        </div>
+      </aside>
+
+      <div id="felt">
+        <div class="combatant foe" id="foe-box">
+          <div class="portrait" id="foe-portrait">≈</div>
+          <div class="combatant-info">
+            <div class="combatant-name" id="foe-name">Opponent</div>
+            <div class="combatant-sub" id="foe-sub">Duel 1</div>
+            <div class="hpbar"><div class="hpfill foe-fill" id="foe-hpfill"></div>
+              <span class="hptext" id="foe-hptext">34 / 34 life</span></div>
+            <div class="badges" id="foe-badges"></div>
+          </div>
+          <div class="intent" id="foe-intent">Intent: —</div>
+        </div>
+
+        <div class="hand-label">Opponent's hand — face-up. The glowing card is their next play.</div>
+        <div class="hand foe-hand" id="foe-hand"></div>
+
+        <div id="midline">
+          <div class="pile" id="pile-deck">Deck<br><b id="deck-count">0</b></div>
+          <div id="turn-banner">Your turn — spend your lanterns</div>
+          <div class="pile" id="pile-discard">Discard<br><b id="discard-count">0</b></div>
+        </div>
+
+        <div class="hand player-hand" id="player-hand"></div>
+        <div class="hand-label">Your hand — click a card (or 1–7 + Enter). Cost is lanterns, top-left of each card.</div>
+
+        <div class="combatant player" id="player-box">
+          <div class="portrait" id="player-portrait">✦</div>
+          <div class="combatant-info">
+            <div class="combatant-name">You — the Ninth Keeper</div>
+            <div class="combatant-sub" id="player-sub">3 lanterns a turn</div>
+            <div class="hpbar"><div class="hpfill player-fill" id="player-hpfill"></div>
+              <span class="hptext" id="player-hptext">44 / 44 life</span></div>
+            <div class="badges" id="player-badges"></div>
+          </div>
+          <div id="lanterns" title="Lanterns left this turn"></div>
+          <button id="btn-end" class="big-btn" type="button">End turn (E) ▸</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRADE BETWEEN DUELS -->
+  <section id="screen-trade" class="screen hidden">
+    <div class="title-card wide">
+      <h2 id="trade-title">The landing between duels</h2>
+      <p class="tagline" id="trade-text">Two offers, prices printed. Pick one, or sail on for free.</p>
+      <div id="trade-options"></div>
+      <button id="btn-sail" class="big-btn ghost" type="button">Sail on — free ▸</button>
+    </div>
+  </section>
+
+  <!-- WIN / LOSS -->
+  <section id="screen-end" class="screen hidden">
+    <div class="title-card wide" id="end-card">
+      <div class="title-lamp" id="end-glyph">✦</div>
+      <h2 id="end-title">Victory</h2>
+      <p class="tagline" id="end-text"></p>
+      <div id="end-stats"></div>
+      <div id="end-goals"></div>
+      <button id="btn-again" class="big-btn" type="button">Play again ▸</button>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" class="hidden">
+  <div class="overlay-card">
+    <h2 id="overlay-title">Paused</h2>
+    <div id="overlay-body"></div>
+    <button id="btn-overlay-close" class="big-btn" type="button">Back to the duel ▸</button>
+  </div>
+</div>
+
+<div id="floaters" aria-hidden="true"></div>
+
+<script src="cards.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
